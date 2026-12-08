@@ -8,6 +8,8 @@ import {
   IonAlert,
   IonButton,
   IonIcon,
+  IonRefresher,
+  IonRefresherContent,
   useIonViewWillEnter,
   useIonViewWillLeave,
 } from "@ionic/react";
@@ -48,6 +50,19 @@ const TransactionHistory: React.FC = () => {
     string | null
   >(null);
 
+  const [searchValue, setSearchValue] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchQuery(searchValue);
+    }, 500);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchValue]);
+
   const { transactions, branchList, usersList, isLoading, reload } =
     useTransactionHistory({
       role,
@@ -55,6 +70,7 @@ const TransactionHistory: React.FC = () => {
       selectedDateFilter,
       selectedBranchId,
       selectedKasirId,
+      searchQuery: debouncedSearchQuery,
       enabled: isAuthReady,
     });
 
@@ -122,6 +138,34 @@ const TransactionHistory: React.FC = () => {
     return "Filter Tanggal";
   };
 
+  const isPaketTransaction = (item: any): boolean => {
+    if (!item.products || !Array.isArray(item.products)) return false;
+    return item.products.some(
+      (p: any) =>
+        p.product_name?.toLowerCase().includes("paket") ||
+        p.category_name?.toLowerCase() === "paket"
+    );
+  };
+
+  const sortedTransactions = useMemo(() => {
+    if (!transactions) return [];
+    return [...transactions].sort((a, b) => {
+      const aIsPaket = isPaketTransaction(a);
+      const bIsPaket = isPaketTransaction(b);
+      if (aIsPaket && !bIsPaket) return -1;
+      if (!aIsPaket && bIsPaket) return 1;
+      return 0;
+    });
+  }, [transactions]);
+
+  const handleRefresh = async (event: CustomEvent) => {
+    try {
+      await reload();
+    } finally {
+      event.detail.complete();
+    }
+  };
+
   // === Loading section
   if (isLoading) {
     return <LoadingScreen />;
@@ -147,11 +191,16 @@ const TransactionHistory: React.FC = () => {
               onOpenKasir={() => setShowKasirAlert(true)}
               onOpenBranch={() => setShowBranchAlert(true)}
               getDateFilterLabel={getDateFilterLabel}
+              searchQuery={searchValue}
+              onSearchChange={setSearchValue}
             />
           </IonHeader>
           <IonContent className="ion-padding">
+            <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
+              <IonRefresherContent />
+            </IonRefresher>
             <TransactionList
-              data={transactions}
+              data={sortedTransactions}
               onClickItem={(code) => setSelectedTransactionCode(code)}
               onReload={reload}
             />

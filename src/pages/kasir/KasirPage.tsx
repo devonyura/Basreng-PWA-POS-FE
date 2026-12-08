@@ -8,7 +8,10 @@ import {
   IonLabel,
   IonSegmentButton,
   useIonViewWillEnter,
+  useIonViewWillLeave,
   IonAlert,
+  IonRefresher,
+  IonRefresherContent,
 } from "@ionic/react";
 
 // State, History etc
@@ -28,6 +31,7 @@ import { fetchProducts } from "../../redux/productSlice";
 import { fetchCategories } from "../../redux/categorySlice";
 import { fetchSubCategories } from "../../redux/subCategorySlice";
 import { RootState, AppDispatch } from "../../redux/store";
+import { clearCart } from "../../redux/cartSlice";
 
 // Loading Component
 import LoadingScreen from "../../components/LoadingScreen";
@@ -72,6 +76,26 @@ const KasirPage: React.FC = () => {
     dispatch(fetchSubCategories());
   }, [dispatch]);
 
+  useIonViewWillLeave(() => {
+    dispatch(clearCart());
+  }, [dispatch]);
+
+  const refreshKasirData = async () => {
+    await Promise.all([
+      dispatch(fetchProducts()),
+      dispatch(fetchCategories()),
+      dispatch(fetchSubCategories()),
+    ]);
+  };
+
+  const handleRefresh = async (event: CustomEvent) => {
+    try {
+      await refreshKasirData();
+    } finally {
+      event.detail.complete();
+    }
+  };
+
   const [selectedCategory, setSelectedCategory] = useState<string>("");
 
   useEffect(() => {
@@ -83,7 +107,7 @@ const KasirPage: React.FC = () => {
       setSelectedCategory("1");
     }
     console.log(isAppLoading);
-  }, [productError, categoryError, selectedCategory]);
+  }, [productError, categoryError, selectedCategory, categories]);
 
   // No Internet Connection Alert
   const [isNoInternetOpen, setIsNoInternetOpen] = useState(false);
@@ -127,6 +151,9 @@ const KasirPage: React.FC = () => {
         </IonToolbar>
       </IonHeader>
       <IonContent className="ion-padding">
+        <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
+          <IonRefresherContent />
+        </IonRefresher>
         <h2>Pilih Item yang akan dibeli:</h2>
 
         <IonSegment
@@ -142,7 +169,7 @@ const KasirPage: React.FC = () => {
           ))}
         </IonSegment>
 
-        <div className="ion-padding">
+        <div className="product-grid">
           {products
             .filter(
               (product) => String(product.category_id) === selectedCategory,

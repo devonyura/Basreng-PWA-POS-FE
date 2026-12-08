@@ -23,6 +23,7 @@ export interface DataProduct {
 	id: number
 	name: string
 	category_id: number
+	category_name?: string | null
 	descriptions?: string
 	img?: string
 	variants?: ProductVariant[]
@@ -142,6 +143,8 @@ export const checkOKResponse = (response: any) => {
 	if (!response.ok) {
 		if (response.status === 401) {
 			console.error("Unauthorized! Token mungkin sudah expired/salah.")
+			Cookies.remove("token");
+			window.location.href = "/login";
 		}
 		throw new Error(`HTTP error! Status: ${response.status}`)
 	}
@@ -368,7 +371,50 @@ export const getTransactionHistory = async (filter: TransactionFilter = {}) => {
 
 	} catch (error) {
 		console.error("Error Fetching transactions", error);
-		return error;
+		throw error;
+	}
+};
+
+export const searchTransactions = async (query: string, branch?: number) => {
+	try {
+		// Ambil token JWT dari localStorage
+		const TOKEN = Cookies.get("token");
+
+		// Cek apakah API online
+		const apiOnline = await isApiOnline();
+		if (!apiOnline) {
+			throw new Error("Tidak dapat terhubung ke server. Periksa koneksi Anda.");
+		}
+
+		// bangun query string berdasarkan filter
+		const queryParams = new URLSearchParams();
+		queryParams.append("query", query);
+		if (branch) queryParams.append("branch", String(branch));
+
+		const queryString = queryParams.toString();
+		const url = `${BASE_API_URL}/api/transactions/search${queryString ? `?${queryString}` : ""}`;
+
+		// Konfigurasi request dengan header Authorization
+		const response = await fetch(url, {
+			method: "GET",
+			credentials: "include",
+			headers: {
+				"Content-Type": "application/json",
+				"Authorization": `Bearer ${TOKEN}`,
+			},
+		});
+
+		// Check Response
+		checkOKResponse(response);
+
+		// Ubah data ke json format
+		const data = await response.json();
+
+		return data.data;
+
+	} catch (error) {
+		console.error("Error searching transactions", error);
+		throw error;
 	}
 };
 
@@ -406,7 +452,7 @@ export const findTransactionHistory = async (transactionCode: string) => {
 
 	} catch (error) {
 		console.error("Error Fetching transactions", error);
-		return error;
+		throw error;
 	}
 };
 

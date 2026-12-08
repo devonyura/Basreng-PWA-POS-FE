@@ -17,104 +17,93 @@ import {
   IonIcon
 } from '@ionic/react';
 import { closeOutline } from 'ionicons/icons';
-import { getBranches, getNearestBranch, Branch } from '../hooks/restAPIBranch';
+import { getBranches, Branch } from '../hooks/restAPIBranch';
 
 interface LocationBranchModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onBranchSelected: (branchId: string, branchName: string) => void;
+  onBranchSelected: (branchId: string, branchName: string, branchData?: Branch) => void;
 }
 
 const LocationBranchModal: React.FC<LocationBranchModalProps> = ({ isOpen, onClose, onBranchSelected }) => {
   const [loading, setLoading] = useState(true);
-  const [statusMessage, setStatusMessage] = useState('Menunggu lokasi akurat (6 detik)...');
+  const [statusMessage, setStatusMessage] = useState('Memuat daftar cabang...');
   const [branches, setBranches] = useState<Branch[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState<string | undefined>(undefined);
-  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+
     if (isOpen) {
-      startLocationProcess();
+      loadBranches(() => cancelled);
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen]);
 
-  const startLocationProcess = async () => {
+  const loadBranches = async (isCancelled: () => boolean) => {
     setLoading(true);
-    setShowForm(false);
-    setStatusMessage('Menunggu lokasi akurat (6 detik)...');
+    setSelectedBranchId(undefined);
+    setStatusMessage('Memuat daftar cabang...');
 
-    // Ambil daftar semua cabang dulu untuk manual selection nanti
     try {
       const allBranches = await getBranches();
+      if (isCancelled()) return;
+
       if (Array.isArray(allBranches)) {
         setBranches(allBranches);
+        setStatusMessage(
+          allBranches.length > 0
+            ? 'Silahkan pilih cabang.'
+            : 'Daftar cabang kosong. Silahkan coba lagi.'
+        );
+      } else {
+        setBranches([]);
+        setStatusMessage('Gagal memuat daftar cabang. Silahkan coba lagi.');
       }
     } catch (error) {
       console.error('Gagal mengambil daftar cabang:', error);
+      if (!isCancelled()) {
+        setBranches([]);
+        setStatusMessage('Gagal memuat daftar cabang. Silahkan coba lagi.');
+      }
+    } finally {
+      if (!isCancelled()) {
+        setLoading(false);
+      }
     }
-
-    // Tunggu 6 detik sesuai permintaan
-    // setTimeout(async () => {
-      // setStatusMessage('Mengambil titik lokasi...');
-      
-      // if (!navigator.geolocation) {
-      //   setStatusMessage('Geolocation tidak didukung oleh browser ini.');
-      //   setLoading(false);
-      //   setShowForm(true);
-      //   return;
-      // }
-
-      // navigator.geolocation.getCurrentPosition(
-      //   async (position) => {
-      //     const latitude = position.coords.latitude;
-      //     const longitude = position.coords.longitude;
-          
-      //     setStatusMessage(`Lokasi akurat terdeteksi (${latitude.toFixed(4)}, ${longitude.toFixed(4)}). Mencari cabang terdekat...`);
-      //     try {
-      //       const nearest = await getNearestBranch(latitude, longitude);
-      //       if (nearest && nearest.branch_id) {
-      //         setSelectedBranchId(nearest.branch_id);
-      //         setStatusMessage('Cabang terdekat ditemukan!');
-      //       } else {
-      //         setStatusMessage('Tidak ada cabang dalam radius 100m. Silahkan pilih manual.');
-      //       }
-      //     } catch (error) {
-      //       console.error('Error fetching nearest branch:', error);
-      //       setStatusMessage('Gagal mencari cabang terdekat. Silahkan pilih manual.');
-      //     } finally {
-      //       setLoading(false);
-      //       setShowForm(true);
-      //     }
-      //   },
-      //   (error) => {
-          console.error('Geolocation error:');
-          // setStatusMessage('Gagal mendapatkan lokasi. Silahkan pilih manual.');
-          setStatusMessage('Silahkan pilih Cabang:');
-          setLoading(false);
-          setShowForm(true);
-      //   },
-      //   { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      // );
-    // }, 6000);
   };
 
   const handleConfirm = () => {
     if (!selectedBranchId) return;
 
-    const selectedBranch = branches.find(b => String(b.branch_id) === String(selectedBranchId));
-    if (selectedBranch && selectedBranch.branch_id) {
-      onBranchSelected(selectedBranch.branch_id, selectedBranch.branch_name);
+    const branchToConfirm = branches.find(b => String(b.branch_id) === String(selectedBranchId));
+    if (branchToConfirm && branchToConfirm.branch_id && branchToConfirm.branch_name) {
+      onBranchSelected(String(branchToConfirm.branch_id), branchToConfirm.branch_name, branchToConfirm);
+      handleClose();
+      return;
     }
+
+    setStatusMessage('Data cabang belum lengkap. Silahkan pilih cabang dari daftar.');
+  };
+
+  const handleClose = () => {
     onClose();
   };
 
+  const handleBranchChange = (branchId: string) => {
+    setSelectedBranchId(branchId);
+  };
+
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose}>
+    <IonModal isOpen={isOpen} backdropDismiss={false} onDidDismiss={onClose}>
       <IonHeader>
         <IonToolbar>
           <IonTitle>Pilih Cabang</IonTitle>
           <IonButtons slot="end">
-            <IonButton onClick={onClose}>
+            <IonButton onClick={handleClose}>
               <IonIcon icon={closeOutline} />
             </IonButton>
           </IonButtons>
@@ -123,7 +112,7 @@ const LocationBranchModal: React.FC<LocationBranchModalProps> = ({ isOpen, onClo
       <IonContent className="ion-padding ion-text-center">
         <div style={{ marginTop: '10%', padding: '20px' }}>
           <IonText color="primary">
-            <h2>Menentukan Lokasi Cabang</h2>
+            <h2>Pilih Cabang</h2>
           </IonText>
           
           {loading && (
@@ -133,7 +122,7 @@ const LocationBranchModal: React.FC<LocationBranchModalProps> = ({ isOpen, onClo
             </div>
           )}
 
-          {showForm && (
+          {!loading && (
             <div style={{ marginTop: '30px' }}>
               <p>{statusMessage}</p>
               <IonItem lines="full" style={{ marginTop: '20px' }}>
@@ -141,7 +130,7 @@ const LocationBranchModal: React.FC<LocationBranchModalProps> = ({ isOpen, onClo
                 <IonSelect 
                   value={selectedBranchId} 
                   placeholder="Pilih Cabang"
-                  onIonChange={e => setSelectedBranchId(e.detail.value)}
+                  onIonChange={e => handleBranchChange(e.detail.value)}
                 >
                   {branches.map(branch => (
                     <IonSelectOption key={branch.branch_id} value={branch.branch_id}>
@@ -154,13 +143,13 @@ const LocationBranchModal: React.FC<LocationBranchModalProps> = ({ isOpen, onClo
           )}
         </div>
       </IonContent>
-      {showForm && (
+      {!loading && (
         <IonFooter>
           <IonToolbar>
             <IonButton 
               expand="full" 
               onClick={handleConfirm} 
-              disabled={!selectedBranchId}
+              disabled={!selectedBranchId || branches.length === 0}
               color="primary"
             >
               OK - Pilih Cabang

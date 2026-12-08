@@ -1,9 +1,20 @@
 /* Receipt */
 .receipt-container {
-  padding: 10px;
-  border: 1px solid black;
+  background: #ffffff !important;
+  color: #000000 !important;
+  padding: 16px;
+  border: 1px solid #000000;
   font-size: 0.85rem;
   text-transform: capitalize;
+}
+
+.receipt-container,
+.receipt-container p,
+.receipt-container th,
+.receipt-container td,
+.receipt-container span,
+.receipt-container b {
+  color: #000000 !important;
 }
 
 .receipt {
@@ -91,4 +102,26 @@
 .shopee-code td span {
   font-weight: 600;
   letter-spacing: 1px;
+}
+
+.receipt-package-list {
+  padding-left: 15px !important;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: #555 !important;
+  text-transform: none;
+}
+
+.receipt-package-list div {
+  margin-bottom: 2px;
+}
+
+.receipt-package-list ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.receipt-package-list li {
+  margin: 0;
+  line-height: 1.25;
 }
