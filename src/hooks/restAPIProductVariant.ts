@@ -4,12 +4,14 @@ import Cookies from "js-cookie";
 export interface ProductVariant {
   id: number;
   product_id: number;
+  variant_name: string;
   weight_grams: number;
   price: number;
 }
 
 export interface ProductVariantPayload {
   product_id: number;
+  variant_name: string;
   weight_grams: number;
   price: number;
 }
@@ -17,6 +19,7 @@ export interface ProductVariantPayload {
 export interface UpdateProductVariantPayload {
   id: number;
   product_id: number;
+  variant_name: string;
   weight_grams: number;
   price: number;
 }
@@ -146,6 +149,7 @@ export const getVariantsByProduct = async (
     return rawData.map((v: any) => ({
       id: Number(v.id),
       product_id: Number(v.product_id),
+      variant_name: v.variant_name,
       weight_grams: Number(v.weight_grams),
       price: Number(v.price),
     }));

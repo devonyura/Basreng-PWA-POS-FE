@@ -500,12 +500,14 @@ const DetailOrder: React.FC = () => {
                   Antar Maxim?
                 </IonCheckbox>
               </IonItem>
-              <CustomerInfoForm
-                isOnlineOrder={isOnlineOrder}
-                customerInfo={customerInfo}
-                setCustomerInfo={setCustomerInfo}
-                copyCustomerInfoToClipboard={copyCustomerInfoToClipboard}
-              />
+              {isOnlineOrder && (
+                <CustomerInfoForm
+                  isOnlineOrder={isOnlineOrder}
+                  customerInfo={customerInfo}
+                  setCustomerInfo={setCustomerInfo}
+                  copyCustomerInfoToClipboard={copyCustomerInfoToClipboard}
+                />
+              )}
               <ShopeeOrderSection
                 isShopeeOrder={isShopeeOrder}
                 shopeeCode={shopeeCode}
@@ -520,52 +522,52 @@ const DetailOrder: React.FC = () => {
               />
               {(paymentMethod === "qris" ||
                 paymentMethod === "transfer_bank") && (
-                <IonItem>
-                  <div style={{ width: "100%" }}>
-                    <p>
-                      <b>Upload Bukti Pembayaran</b>
-                    </p>
+                  <IonItem>
+                    <div style={{ width: "100%" }}>
+                      <p>
+                        <b>Upload Bukti Pembayaran</b>
+                      </p>
 
-                    {!paymentProof && (
-                      <>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={async (e: any) => {
-                            const file = e.target.files[0];
-                            if (file) {
-                              try {
-                                setIsUploadingProof(true);
-                                const compressedFile =
-                                  await compressImage(file);
-                                setPaymentProof(compressedFile);
-                              } catch (err) {
-                                console.error("Compression error:", err);
-                                // Fallback to original if compression fails
-                                setPaymentProof(file);
-                              } finally {
-                                setIsUploadingProof(false);
+                      {!paymentProof && (
+                        <>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e: any) => {
+                              const file = e.target.files[0];
+                              if (file) {
+                                try {
+                                  setIsUploadingProof(true);
+                                  const compressedFile =
+                                    await compressImage(file);
+                                  setPaymentProof(compressedFile);
+                                } catch (err) {
+                                  console.error("Compression error:", err);
+                                  // Fallback to original if compression fails
+                                  setPaymentProof(file);
+                                } finally {
+                                  setIsUploadingProof(false);
+                                }
                               }
-                            }
-                          }}
-                        />
-                        {isUploadingProof && <p>Uploading...</p>}
-                      </>
-                    )}
+                            }}
+                          />
+                          {isUploadingProof && <p>Uploading...</p>}
+                        </>
+                      )}
 
-                    {paymentProof && (
-                      <div style={{ marginTop: "10px" }}>
-                        <img
-                          src={URL.createObjectURL(paymentProof)}
-                          alt="bukti"
-                          style={{ width: "100%", borderRadius: "8px" }}
-                        />
-                        <p style={{ color: "green" }}>Siap diUpload ✅</p>
-                      </div>
-                    )}
-                  </div>
-                </IonItem>
-              )}
+                      {paymentProof && (
+                        <div style={{ marginTop: "10px" }}>
+                          <img
+                            src={URL.createObjectURL(paymentProof)}
+                            alt="bukti"
+                            style={{ width: "100%", borderRadius: "8px" }}
+                          />
+                          <p style={{ color: "green" }}>Siap diUpload ✅</p>
+                        </div>
+                      )}
+                    </div>
+                  </IonItem>
+                )}
               <CashPaymentSection
                 isCash={isCash}
                 cashGiven={cashGiven}
@@ -646,7 +648,7 @@ const DetailOrder: React.FC = () => {
       />
       <IonAlert
         isOpen={showSuccessAlert}
-        onDidDismiss={() => {}}
+        onDidDismiss={() => { }}
         header="Transaksi Berhasil!"
         message={"Transaksi berhasil dicatat. Cetak / Lihat struk sekarang?"}
         buttons={[
@@ -677,7 +679,7 @@ const DetailOrder: React.FC = () => {
       )}
       <IonAlert
         isOpen={alertBeforeSubmit}
-        onDidDismiss={() => {}}
+        onDidDismiss={() => { }}
         header="Yakin?"
         message={
           isResetButton

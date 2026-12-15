@@ -157,6 +157,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               <div className="variant-row" style={{ borderBottom: "none" }}>
                 <div className="variant-info">
                   <span className="variant-weight">
+                    {v.variant_name ? v.variant_name : ""}
+                  </span>
+                  <span className="variant-weight">
                     {formatWeight(v.weight_grams)}
                   </span>
 

@@ -15,6 +15,7 @@ export interface ApiResponse {
 export interface ProductVariant {
 	variant_id: number
 	product_id: number
+	variant_name: string
 	weight_grams: number
 	price: number
 }

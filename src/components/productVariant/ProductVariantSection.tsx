@@ -44,6 +44,7 @@ const ProductVariantSection: React.FC<Props> = ({ productId }) => {
     try {
       await createVariant({
         product_id: productId,
+        variant_name: "",
         weight_grams: 0,
         price: 0,
       });
@@ -61,7 +62,17 @@ const ProductVariantSection: React.FC<Props> = ({ productId }) => {
     value: string,
   ) => {
     setVariants((prev) =>
-      prev.map((v) => (v.id === id ? { ...v, [field]: Number(value) } : v)),
+      prev.map((v) =>
+        v.id === id
+          ? {
+            ...v,
+            [field]:
+              field === "variant_name"
+                ? value
+                : Number(value),
+          }
+          : v,
+      ),
     );
   };
 
@@ -73,6 +84,7 @@ const ProductVariantSection: React.FC<Props> = ({ productId }) => {
       await updateVariant({
         id: variant.id,
         product_id: variant.product_id,
+        variant_name: variant.variant_name,
         weight_grams: variant.weight_grams,
         price: variant.price,
       });
@@ -107,7 +119,7 @@ const ProductVariantSection: React.FC<Props> = ({ productId }) => {
             variants.map((v) => (
               <IonItem key={v.id}>
                 <div style={{ width: "100%" }}>
-                  <IonLabel>Berat (gram)</IonLabel>
+                  <IonLabel>Berat (gram) <i>opsional</i> </IonLabel>
                   <IonInput
                     type="number"
                     value={v.weight_grams}
@@ -116,12 +128,22 @@ const ProductVariantSection: React.FC<Props> = ({ productId }) => {
                     }
                   />
 
+                  <IonLabel>Nama Variant</IonLabel>
+
+                  <IonInput
+                    type="text"
+                    value={v.variant_name}
+                    onIonChange={(e) =>
+                      updateField(v.id, "variant_name", e.detail.value ?? "")
+                    }
+                  />
+
                   <IonLabel>Harga</IonLabel>
 
                   <IonInput
                     type="text"
                     value={formatRupiah(v.price)}
-                    onIonChange={(e) => {
+                    onIonInput={(e) => {
                       const raw = parseRupiah(e.detail.value || "");
                       updateField(v.id, "price", String(raw));
                     }}

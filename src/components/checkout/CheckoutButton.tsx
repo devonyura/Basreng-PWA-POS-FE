@@ -26,8 +26,7 @@ const CheckoutButton: React.FC<Props> = ({
   const isDisabled =
     isSubmitting ||
     (isShopeeOrder && !shopeeCode?.trim()) ||
-    (paymentMethod === "cash" && (cashGiven === 0 || cashGiven === null)) ||
-    (isPaymentProofRequired && !paymentProof);
+    (paymentMethod === "cash" && (cashGiven === 0 || cashGiven === null))
   const buttonText = isDisabled ? "Lengkapi Data Transaksi" : "Selesaikan Transaksi";
 
   return (

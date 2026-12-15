@@ -57,6 +57,7 @@ import ReportPage from "./pages/reports/ReportPage";
 import ResellerListPage from "./pages/resellers/ResellerListPage";
 import PackageListPage from "./pages/products/PackageListPage";
 import FloatingBranchBadge from "./components/FloatingBranchBadge";
+import DailyProductSales from "./pages/reports/DailyProductSales";
 
 setupIonicReact();
 
@@ -112,6 +113,9 @@ const App: React.FC = () => {
               </Route>
               <Route exact path={`/resellers`}>
                 <ResellerListPage />
+              </Route>
+              <Route exact path={`/report/daily-product-sales`}>
+                <DailyProductSales />
               </Route>
             </IonRouterOutlet>
             <IonTabBar slot="bottom">
