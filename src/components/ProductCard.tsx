@@ -138,6 +138,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
           const nameLower = product.name?.toLowerCase() || "";
           const isBorongProduct =
+            nameLower.includes("dimsum") ||
             nameLower.includes("sushi") ||
             nameLower.includes("mochi") ||
             nameLower.includes("donat");
@@ -212,7 +213,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                     paddingRight: "2px",
                   }}
                 >
-                  {[3, 6, 8].map((count) => (
+                  {[2, 3, 4].map((count) => (
                     <IonButton
                       key={count}
                       size="small"

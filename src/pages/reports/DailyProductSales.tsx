@@ -52,6 +52,7 @@ import {
 } from "../../hooks/restAPIDailyReport";
 
 import "./DailyProductSales.css";
+import { formatRupiah } from "../../utils/currency";
 
 const PAYMENT_METHODS: {
     key: keyof PaymentSummary;
@@ -95,6 +96,7 @@ const formatDate = (date: string) => {
     });
 };
 
+
 const DailyProductSales: React.FC = () => {
     const { token, role, branchID } = useAuth();
 
@@ -129,7 +131,7 @@ const DailyProductSales: React.FC = () => {
                 token,
                 Number(branchID)
             );
-            console.info("response:",response);
+            console.info("response:", response);
 
             setReport(response);
         } catch (err: any) {
@@ -167,12 +169,56 @@ const DailyProductSales: React.FC = () => {
     // FILTER PRODUCT
     // =========================
 
+    // const filteredProducts =
+    //     report?.data.filter((product) =>
+    //         product.product_name
+    //             .toLowerCase()
+    //             .includes(search.toLowerCase())
+    //     ) || [];
+
+    const normalizedSearch = search.trim().toLowerCase();
+
+    const getMatchedVariants = (product: DailySalesProduct) => {
+        if (!normalizedSearch) return product.variants;
+
+        return product.variants.filter((variant) =>
+            variant.variant_name.toLowerCase().includes(normalizedSearch)
+        );
+    };
+
     const filteredProducts =
-        report?.data.filter((product) =>
-            product.product_name
+        report?.data.filter((product) => {
+            const productMatch = product.product_name
                 .toLowerCase()
-                .includes(search.toLowerCase())
-        ) || [];
+                .includes(normalizedSearch);
+
+            const variantMatch = getMatchedVariants(product).length > 0;
+
+            return productMatch || variantMatch;
+        }) || [];
+
+    const searchSummary = filteredProducts.reduce(
+        (acc, product) => {
+            const matchedVariants = getMatchedVariants(product);
+
+            matchedVariants.forEach((variant) => {
+                acc.totalItemsSold += Number(variant.total_sold || 0);
+                acc.totalVariants += 1;
+                acc.totalVariantTransactions += Number(
+                    variant.total_transactions || 0
+                );
+                acc.totalNetSales += Number(variant.net_sales || 0);
+            });
+
+            return acc;
+        },
+        {
+            totalItemsSold: 0,
+            totalVariants: 0,
+            totalVariantTransactions: 0,
+            totalNetSales: 0,
+        }
+    );
 
     // =========================
     // PAYMENT SUMMARY
@@ -192,9 +238,9 @@ const DailyProductSales: React.FC = () => {
                     className={`daily-payment-item ${method.className}`}
                 >
                     <span>{method.label}</span>
-                    <strong>
+                    
                         {rupiahFormat(payments?.[method.key])}
-                    </strong>
+                    
                 </div>
             ))}
         </div>
@@ -442,7 +488,7 @@ const DailyProductSales: React.FC = () => {
                                         <span>TOTAL PENDAPATAN BERSIH</span>
                                     </div>
 
-                                    <h1>
+                                    <h1 className="text-white-50">
                                         {rupiahFormat(
                                             report.summary.total_net_sales
                                         )}
@@ -593,12 +639,70 @@ const DailyProductSales: React.FC = () => {
                                     </IonItem>
 
                                     {filteredProducts.length > 0 ? (
-                                        <IonAccordionGroup
-                                            multiple
-                                            className="daily-product-group"
-                                        >
-                                            {filteredProducts.map(renderProduct)}
-                                        </IonAccordionGroup>
+                                        <>
+                                            <IonAccordionGroup
+                                                multiple
+                                                className="daily-product-group"
+                                            >
+                                                {filteredProducts.map(renderProduct)}
+                                            </IonAccordionGroup>
+                                            {search.trim() && filteredProducts.length > 0 && (
+                                                <IonAccordionGroup>
+                                                    <IonAccordion value="search-summary" className="daily-product-accordion">
+                                                        <IonItem slot="header" lines="none">
+                                                            <IonLabel>
+                                                                <h2>
+                                                                    🔎 Ringkasan: {search.trim()}
+                                                                </h2>
+
+                                                                <p>
+                                                                    {searchSummary.totalItemsSold} item terjual
+                                                                    {" - "}
+                                                                    {searchSummary.totalVariants} varian
+                                                                    {" - "}
+                                                                    {searchSummary.totalVariantTransactions} transaksi*
+                                                                </p>
+                                                            </IonLabel>
+
+                                                            <IonChip color="primary">
+                                                                Hasil
+                                                            </IonChip>
+                                                        </IonItem>
+
+                                                        <div slot="content" className="product-content">
+                                                            <div className="product-sales-overview">
+                                                                <div>
+                                                                    <span>Total Item Terjual</span>
+                                                                    <strong>
+                                                                        {searchSummary.totalItemsSold}
+                                                                    </strong>
+                                                                </div>
+
+                                                                <div>
+                                                                    <span>Total Varian</span>
+                                                                    <strong>
+                                                                        {searchSummary.totalVariants}
+                                                                    </strong>
+                                                                </div>
+
+                                                                <div>
+                                                                    <span>Transaksi per Varian*</span>
+                                                                    <strong>
+                                                                        {searchSummary.totalVariantTransactions}
+                                                                    </strong>
+                                                                </div>
+                                                                <div>
+                                                                    <span>Total Pendapatan Bersih</span>
+                                                                    <strong>
+                                                                        {formatRupiah(searchSummary.totalNetSales)}
+                                                                    </strong>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </IonAccordion>
+                                                </IonAccordionGroup>
+                                            )}
+                                        </>
                                     ) : (
                                         <div className="daily-empty">
                                             <IonText color="medium">

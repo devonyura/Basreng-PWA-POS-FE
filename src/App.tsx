@@ -129,10 +129,10 @@ const App: React.FC = () => {
               </IonTabButton>
               <IonTabButton
                 tab="transactionhistory"
-                href={`/transactionhistory`}
+                href={`/report/daily-product-sales`}
               >
                 <IonIcon aria-hidden="true" icon={list} />
-                <IonLabel>Riwayat Transaksi</IonLabel>
+                <IonLabel>Laporan</IonLabel>
               </IonTabButton>
             </IonTabBar>
           </IonTabs>
