@@ -1,3 +1,4 @@
+import { BASE_API_URL} from "./restAPIRequest";
 
 export interface PaymentSummary {
     cash: number;
@@ -52,9 +53,6 @@ export interface DailyProductSalesResponse {
     data: DailySalesProduct[];
 }
 
-const API_BASE_URL =
-    import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
-
 export const getDailyProductSales = async (
     date: string,
     token: string,
@@ -67,7 +65,7 @@ export const getDailyProductSales = async (
     }
 
     const response = await fetch(
-        `${API_BASE_URL}/api/report/daily-product-sales?${params.toString()}`,
+        `${BASE_API_URL}/api/report/daily-product-sales?${params.toString()}`,
         {
             method: "GET",
             headers: {
